@@ -1,1 +1,15 @@
 @import "../../assets/base.css";
+
+/* Popup fixed dimensions */
+html, body, #app {
+  width: 360px !important;
+  min-width: 360px !important;
+  max-width: 360px !important;
+  height: 600px !important;
+  min-height: 600px !important;
+  max-height: 600px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #1a1a2e;
+}

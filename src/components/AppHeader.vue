@@ -1,4 +1,6 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import valuBrand from "@/assets/customIcons/ValuBrand.png"
+</script>
 
 <template>
   <div class="flex justify-between gap-4 p-2 bg-neutral">
@@ -6,14 +8,7 @@
       to="/"
       class="flex gap-2 items-center"
     >
-      <img
-        src="@assets/logo.png"
-        alt="logo"
-        class="h-8 w-auto"
-      />
-      <div class="font-semibold text-primary">
-        Vite Vue 3 Chrome Extension
-      </div>
+      <img :src="valuBrand" alt="Valu Wallet" class="h-7 w-auto" />
     </RouterLink>
     <div class="flex gap-2 justify-center">
       <UButton

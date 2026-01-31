@@ -1,5 +1,6 @@
 import fs from "node:fs"
 import { fileURLToPath } from "node:url"
+import path from "node:path"
 import { defineConfig } from "vite"
 import vue from "@vitejs/plugin-vue"
 import vueDevTools from "vite-plugin-vue-devtools"
@@ -7,11 +8,14 @@ import VueRouter from "unplugin-vue-router/vite"
 import TurboConsole from "unplugin-turbo-console/vite"
 import VueI18nPlugin from "@intlify/unplugin-vue-i18n/vite"
 import ui from "@nuxt/ui/vite"
+import { nodePolyfills } from "vite-plugin-node-polyfills"
 import "dotenv/config"
 
 // @ts-expect-error commonjs module
 import { define, raw } from "./define.config.mjs"
 import { dirname, relative, resolve } from "node:path"
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const IS_DEV = process.env.NODE_ENV === "development"
 const PORT = Number(process.env.PORT) || 3303
@@ -31,16 +35,26 @@ export default defineConfig({
     rollupOptions: {
       input: {
         setup: resolve(__dirname, "src/ui/setup/index.html"),
-        iframe: resolve(__dirname, "src/ui/content-script-iframe/index.html"),
-        devtoolsPanel: resolve(__dirname, "src/ui/devtools-panel/index.html"),
       },
+      external: (id) => {
+        // Only externalize Node.js built-ins that can't be bundled
+        if (id === 'zlib' || id === 'vm') return true
+        return false
+      },
+    },
+    commonjsOptions: {
+      include: [/wallet-core/, /chainify/, /cryptoassets/, /error-parser/, /node_modules/],
+      transformMixedEsModules: true,
     },
     terserOptions: {
       mangle: false,
     },
   },
 
-  define,
+  define: {
+    ...define,
+    global: 'globalThis',
+  },
 
   // legacy: {
   //   // ⚠️ SECURITY RISK: Allows WebSockets to connect to the vite server without a token check ⚠️
@@ -50,11 +64,42 @@ export default defineConfig({
   // },
 
   optimizeDeps: {
-    include: ["vue", "@vueuse/core", "webextension-polyfill"],
-    exclude: ["vue-demi"],
+    include: [
+      'vue',
+      '@vueuse/core',
+      'webextension-polyfills',
+      '@chainify/client',
+      '@chainify/verus',
+      '@chainify/types',
+      '@chainify/utils',
+      '@chainify/errors',
+      '@chainify/logger',
+      '@liquality/wallet-core',
+      '@liquality/error-parser',
+      '@liquality/cryptoassets',
+      'crypto-js',
+      'pbkdf2',
+      'lodash-es',
+    ],
+    exclude: ['vue-demi'],
+    esbuildOptions: {
+      define: {
+        global: 'globalThis'
+      }
+    }
   },
 
   plugins: [
+    // Node.js polyfills for browser compatibility
+    nodePolyfills({
+      globals: {
+        Buffer: true,
+        global: true,
+        process: true,
+      },
+      protocolImports: true,
+    }),
+
     {
       name: "ensure-output-dir",
       buildStart() {
@@ -150,8 +195,48 @@ export default defineConfig({
       "~": fileURLToPath(new URL(".", import.meta.url)),
       "@": fileURLToPath(new URL("src", import.meta.url)),
       src: fileURLToPath(new URL("src", import.meta.url)),
-      "@assets": fileURLToPath(new URL("src/assets", import.meta.url)),
+      zlib: 'browserify-zlib',
+      
+      // Polyfill shims - ensure these resolve from valu-extension's node_modules
+      'vite-plugin-node-polyfills/shims/buffer': path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/buffer'),
+      'vite-plugin-node-polyfills/shims/global': path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/global'),
+      'vite-plugin-node-polyfills/shims/process': path.resolve(__dirname, 'node_modules/vite-plugin-node-polyfills/shims/process'),
+      
+      // @chainify packages - resolve to local workspace (point to package root for deep imports)
+      '@chainify/bitcoin': path.resolve(__dirname, '../chainify/packages/bitcoin'),
+      '@chainify/bitcoin-ledger': path.resolve(__dirname, '../chainify/packages/bitcoin-ledger'),
+      '@chainify/client': path.resolve(__dirname, '../chainify/packages/client'),
+      '@chainify/errors': path.resolve(__dirname, '../chainify/packages/errors'),
+      '@chainify/evm': path.resolve(__dirname, '../chainify/packages/evm'),
+      '@chainify/evm-contracts': path.resolve(__dirname, '../chainify/packages/evm-contracts'),
+      '@chainify/evm-ledger': path.resolve(__dirname, '../chainify/packages/evm-ledger'),
+      '@chainify/hw-ledger': path.resolve(__dirname, '../chainify/packages/hw-ledger'),
+      '@chainify/logger': path.resolve(__dirname, '../chainify/packages/logger'),
+      '@chainify/near': path.resolve(__dirname, '../chainify/packages/near'),
+      '@chainify/solana': path.resolve(__dirname, '../chainify/packages/solana'),
+      '@chainify/terra': path.resolve(__dirname, '../chainify/packages/terra'),
+      '@chainify/types': path.resolve(__dirname, '../chainify/packages/types'),
+      '@chainify/utils': path.resolve(__dirname, '../chainify/packages/utils'),
+      '@chainify/verus': path.resolve(__dirname, '../chainify/packages/verus'),
+      
+      // @liquality packages - resolve to local workspace (point to package root for deep imports)
+      '@liquality/wallet-core': path.resolve(__dirname, '../wallet-core/packages/wallet-core'),
+      '@liquality/cryptoassets': path.resolve(__dirname, '../wallet-core/packages/cryptoassets'),
+      '@liquality/error-parser': path.resolve(__dirname, '../wallet-core/packages/error-parser'),
     },
+    // Force resolution of polyfills and common packages from valu-extension's node_modules
+    dedupe: [
+      'buffer',
+      'process',
+      'events',
+      'stream',
+      'assert',
+      'util',
+      'crypto',
+      'vue',
+      'vue-i18n',
+      'vite-plugin-node-polyfills',
+    ],
   },
 
   // server: {

@@ -1,53 +1,99 @@
-# Vite Vue 3 Browser Extension (Manifest V3)
+# Valu Wallet
 
-[![Build Status](https://github.com/mubaidr/vite-vue3-browser-extension-v3/actions/workflows/build.yml/badge.svg)](https://github.com/mubaidr/vite-vue3-browser-extension-v3/actions/workflows/build.yml)
+A secure, non-custodial crypto wallet browser extension powered by [Verus](https://verus.io/).
 
+## About
 
-Modern, opinionated starter template for browser extensions using [Vite](https://vitejs.dev/), [Vue 3](https://vuejs.org/), and Manifest V3. Supports Chrome, Firefox, and more. Includes file-based routing, state management, composables, and rich UI components.
+Valu Wallet is a browser extension that enables you to manage your digital assets on the Verus blockchain. With VerusID integration, you can securely store, send, and receive cryptocurrency while maintaining full control of your private keys.
 
+### Key Features
 
+- 🔐 **Non-Custodial** - Your keys, your crypto. Private keys never leave your device
+- 🆔 **VerusID Support** - Manage your decentralized identity and link it to your wallet
+- 💸 **Send & Receive** - Easy transfers of VRSC and other Verus-based currencies
+- 🔗 **DApp Integration** - Connect to decentralized applications seamlessly
+- 🌐 **Multi-Network** - Support for mainnet and testnet environments
+- 🔒 **Secure by Design** - Built with browser extension security best practices
 
-## Features
+## Installation
 
-- Multi-context: background, popup, options, content script, devtools, side panel, offscreen
-- File-based routing (auto-register UI pages)
-- Vue 3 Composition API, Pinia, composables
-- Nuxt/UI v3, shadcn-vue, Tailwind CSS 4
-- WebExtension utilities: `webext-bridge`, `webextension-polyfill`
-
-
-
-## Quick Start
+### From Source
 
 ```bash
-npx degit mubaidr/vite-vue3-browser-extension-v3 my-webext
-cd my-webext
+# Clone the repository
+git clone https://github.com/valu-verse/valu-wallet.git
+cd valu-wallet
+
+# Install dependencies
 npm install
-npm run dev
+
+# Build for Chrome
+npm run build:chrome
+
+# Build for Firefox
+npm run build:firefox
 ```
 
-- **Build**: `npm run build`
-- **Lint**: `npm run lint`
-- **Dev (Chrome/Firefox)**: `npm run dev:chrome` / `npm run dev:firefox`
+### Loading the Extension
 
-Load the extension from the `dist/chrome` or `dist/firefox` folder in your browser.
+**Chrome:**
+1. Navigate to `chrome://extensions/`
+2. Enable "Developer mode"
+3. Click "Load unpacked"
+4. Select the `dist/chrome` folder
 
+**Firefox:**
+1. Navigate to `about:debugging#/runtime/this-firefox`
+2. Click "Load Temporary Add-on"
+3. Select any file in the `dist/firefox` folder
 
+## Development
 
----
+```bash
+# Start development mode for Chrome
+npm run dev:chrome
 
-## Developer Documentation
+# Start development mode for Firefox
+npm run dev:firefox
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for architecture, design principles, folder structure, and best practices.
+# Run linting
+npm run lint
 
----
+# Build for production
+npm run build
+```
+
+## Tech Stack
+
+- **Vue 3** - Composition API with TypeScript
+- **Vite** - Fast build tooling
+- **Pinia** - State management
+- **Nuxt UI** - Component library
+- **Tailwind CSS** - Styling
+- **Manifest V3** - Modern extension architecture
+
+## Documentation
+
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for architecture details, folder structure, and development guidelines.
+
+## Security
+
+Valu Wallet takes security seriously:
+- All sensitive data is encrypted at rest
+- No analytics or tracking
+- Open source for transparency
+- Regular security audits
+
+**Found a vulnerability?** Please report it responsibly by contacting us directly rather than opening a public issue.
 
 ## Contributing
 
-Contributions are welcome! Please open issues or submit pull requests for improvements or new features.
+We welcome contributions! Please read our contributing guidelines before submitting pull requests.
+
+## License
+
+[MIT License](LICENSE.md)
 
 ---
 
-## Support
-
-If you find this project useful, please consider [supporting the author](https://www.patreon.com/c/mubaidr) and starring ⭐ the repository.
+Built with ❤️ by [Valu](https://valu.earth/) | Powered by [Verus](https://verus.io/)

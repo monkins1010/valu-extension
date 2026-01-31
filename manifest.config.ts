@@ -12,7 +12,7 @@ const [major, minor, patch, label = "0"] = version
 
 export default {
   author: {
-    email: "mubaidr@gmail.com",
+    email: "contact@valuwallet.io",
   },
   name: env.mode === "staging" ? `[INTERNAL] ${name}` : displayName || name,
   description,
@@ -37,20 +37,17 @@ export default {
       run_at: "document_end",
     },
   ],
-  side_panel: {
-    default_path: "src/ui/side-panel/index.html",
-  },
-  devtools_page: "src/devtools/index.html",
   options_page: "src/ui/options-page/index.html",
   offline_enabled: true,
   host_permissions: ["<all_urls>"],
-  permissions: ["storage", "tabs", "background", "sidePanel"],
+  permissions: ["storage", "tabs", "background"],
+  externally_connectable: {
+    matches: ["*://*/*"],
+  },
   web_accessible_resources: [
     {
       resources: [
         "src/ui/setup/index.html",
-        "src/ui/content-script-iframe/index.html",
-        "src/ui/devtools-panel/index.html",
       ],
       matches: ["<all_urls>"],
       use_dynamic_url: false,
@@ -61,5 +58,8 @@ export default {
     24: "src/assets/logo.png",
     32: "src/assets/logo.png",
     128: "src/assets/logo.png",
+  },
+  content_security_policy: {
+    extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; style-src 'self' 'unsafe-inline';",
   },
 } as ManifestV3Export

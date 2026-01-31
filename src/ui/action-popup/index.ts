@@ -3,8 +3,33 @@ import { pinia } from "src/utils/pinia"
 import { appRouter } from "src/utils/router"
 import { createApp } from "vue"
 import App from "./app.vue"
+import { cspSafeHeadPlugin } from "src/utils/cspSafeHead"
 import ui from "@nuxt/ui/vue-plugin"
 import "./index.css"
+
+// Check for pending requests from storage and redirect
+appRouter.beforeEach(async (to, from, next) => {
+  // Only check on initial navigation to root or action-popup
+  if (to.path === "/" || to.path === "/action-popup") {
+    try {
+      const result = await chrome.storage.local.get("pendingRequest")
+      if (result.pendingRequest) {
+        console.log("Found pending request:", result.pendingRequest)
+        // Build query from pending request
+        const query: Record<string, string> = {}
+        for (const [key, value] of Object.entries(result.pendingRequest)) {
+          if (key !== "timestamp") {
+            query[key] = String(value)
+          }
+        }
+        return next({ path: "/action-popup/request", query })
+      }
+    } catch (err) {
+      console.error("Error checking pending request:", err)
+    }
+  }
+  next()
+})
 
 appRouter.addRoute({
   path: "/",
@@ -19,7 +44,7 @@ appRouter.addRoute({
 //   next()
 // })
 
-const app = createApp(App).use(i18n).use(ui).use(pinia).use(appRouter)
+const app = createApp(App).use(i18n).use(cspSafeHeadPlugin).use(ui).use(pinia).use(appRouter)
 
 app.mount("#app")
 

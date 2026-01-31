@@ -24,13 +24,18 @@ function mergeDeep(defaults: any, source: any): any {
 }
 
 function checkType(defaultValue: any, value: any): boolean {
-  // Check if the value type is the same type as the default value or null
-  // there are only strings, booleans, nulls and arrays as types left
-  return (
-    (typeof value === typeof defaultValue &&
-      Array.isArray(value) == Array.isArray(defaultValue)) ||
-    value === null
-  )
+  // Check if the value type is compatible with the default value
+  // Handle nullable types: if default is null, accept any primitive type
+  // If value is null, always accept it (nullable field)
+  if (value === null || defaultValue === null) {
+    return true
+  }
+  // Check arrays match arrays
+  if (Array.isArray(defaultValue) !== Array.isArray(value)) {
+    return false
+  }
+  // Check same primitive type
+  return typeof value === typeof defaultValue
 }
 
 function isObject(value: any): boolean {

@@ -2,6 +2,11 @@
 import "./index.css"
 import { name } from "~/package.json"
 
+// Content script iframe disabled for Valu Wallet
+// The wallet only appears when user clicks the extension icon
+// Uncomment below to re-enable content script UI on all pages
+
+/*
 const src = chrome.runtime.getURL("src/ui/content-script-iframe/index.html")
 
 const iframe = new DOMParser().parseFromString(
@@ -12,6 +17,7 @@ const iframe = new DOMParser().parseFromString(
 if (iframe) {
   document.body?.append(iframe)
 }
+*/
 
 self.onerror = function (message, source, lineno, colno, error) {
   console.info("Error: " + message)
@@ -21,4 +27,4 @@ self.onerror = function (message, source, lineno, colno, error) {
   console.info("Error object: " + error)
 }
 
-console.info("hello world from content-script")
+console.info("Valu Wallet content script loaded")

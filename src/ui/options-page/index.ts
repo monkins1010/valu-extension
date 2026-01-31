@@ -3,6 +3,7 @@ import { pinia } from "src/utils/pinia"
 import { appRouter } from "src/utils/router"
 import { createApp } from "vue"
 import App from "./app.vue"
+import { cspSafeHeadPlugin } from "src/utils/cspSafeHead"
 import ui from "@nuxt/ui/vue-plugin"
 import "./index.css"
 
@@ -11,7 +12,7 @@ appRouter.addRoute({
   redirect: "/options-page",
 })
 
-const app = createApp(App).use(i18n).use(ui).use(pinia).use(appRouter)
+const app = createApp(App).use(i18n).use(cspSafeHeadPlugin).use(ui).use(pinia).use(appRouter)
 
 app.mount("#app")
 
